@@ -51,10 +51,12 @@ refresh();
 
 const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>'; };
 
-function notify(b) {
-  const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) | Datum: " + b.date + " u " + b.time + "h | Adresa: " + b.address + " | Tel: " + b.phone;
+async function notify(b) {
+  const msg = "Novi zahtev: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
   const url = "https://" + "ntfy" + ".sh/" + NTFY + "/publish?message=" + encodeURIComponent(msg);
-  navigator.sendBeacon(url);
+  try {
+    await fetch(url, { method: 'GET', mode: 'no-cors' });
+  } catch (e) {}
 }
 
 window.requestBooking = async () => {
@@ -69,7 +71,7 @@ window.requestBooking = async () => {
   btn.disabled = true; btn.textContent = 'Slanje...';
   try {
     await addDoc(col, b);
-    notify(b);
+    await notify(b);
     say('customerMsg', '<b>Zahtev je primljen i u obradi je!</b><br>Dobićete poruku čim pregledamo raspored.');
     el('n').value = ''; el('p').value = ''; el('a').value = ''; el('note').value = '';
   } catch (e) {
