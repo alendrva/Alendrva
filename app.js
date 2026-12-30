@@ -1,10 +1,10 @@
-const base = ["https:/", "https://gstatic.com", "firebasejs", "10.8.0"].join("/");
-const { initializeApp } = await import(base + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(base + "/firebase-firestore.js");
+const base = "https://" + "www." + "gstatic.com" + "/firebasejs/10.8.0/";
+const { initializeApp } = await import(base + "firebase-app.js");
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(base + "firebase-firestore.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
-  authDomain: "https://firebaseapp.com",
+    authDomain: "alendrva." + "firebaseapp.com",
   projectId: "alendrva",
   storageBucket: "alendrva.firebasestorage.app",
   messagingSenderId: "700237763860",
