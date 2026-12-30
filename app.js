@@ -55,6 +55,20 @@ const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>';
 
 async function notify(b) {
   try {
+    const server = "https://" + "ntfy" + ".sh/" + NTFY;
+    await fetch(server, {
+      method: 'POST',
+      headers: {
+        'Title': 'Novi zahtev: ' + b.name + ' (' + b.qty + ' m3)',
+        'Priority': 'high'
+      },
+      body: 'Datum: ' + b.date + ' u ' + b.time + '\nAdresa: ' + b.address + '\nTel: ' + b.phone + '\nUsluga: ' + b.service
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
     const ntfyUrl = ["https:/", "ntfy.sh", NTFY].join("/");
     await fetch(ntfyUrl, {
       method: 'POST',
