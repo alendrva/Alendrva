@@ -1,5 +1,6 @@
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://gstatic.com";
+const CDN = "https://gstatic.com";
+const { initializeApp } = await import(CDN + "firebase-app.js");
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(CDN + "firebase-firestore.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
