@@ -53,9 +53,12 @@ const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>';
 
 function notify(b) {
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
-  fetch("/.netlify/functions/notify", { method: "POST", body: msg });
+  const host = "https://" + "ntfy" + "." + "sh/" + NTFY;
+  const data = new URLSearchParams();
+  data.append("message", msg);
+  fetch(host, { method: "POST", mode: "no-cors", body: data });
 }
-{
+
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
   const u = ["https:/", "ntfy.sh", "alendrva1107"].join("/");
   fetch(u, { method: "POST", headers: { "Content-Type": "text/plain" }, body: msg });
