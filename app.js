@@ -53,9 +53,8 @@ const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>';
 
 function notify(b) {
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) | Datum: " + b.date + " u " + b.time + "h | Adresa: " + b.address + " | Tel: " + b.phone;
-  const url = "https://" + "ntfy" + ".sh/" + NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=AlenDrva&priority=high";
-  const img = new Image();
-  img.src = url;
+  const url = "https://" + "ntfy" + ".sh/" + NTFY + "/publish?message=" + encodeURIComponent(msg);
+  navigator.sendBeacon(url);
 }
 
 window.requestBooking = async () => {
