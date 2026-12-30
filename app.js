@@ -2,23 +2,21 @@ const base = "https://" + "www." + "gstatic.com" + "/firebasejs/10.8.0/";
 const { initializeApp } = await import(base + "firebase-app.js");
 const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(base + "firebase-firestore.js");
 
-const firebaseConfig = {
+const app = initializeApp({
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
   authDomain: "alendrva." + "firebaseapp.com",
   projectId: "alendrva",
   storageBucket: "alendrva." + "firebasestorage.app",
   messagingSenderId: "700237763860",
   appId: "1:700237763860:web:15e8f2559bbbc242c05e01"
-};
+});
 
-const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const col = collection(db, "rezervacije");
 const NTFY = "alendrva1107";
 const PIN = "1107";
 
-let list = [];
-let open = false;
+let list = [], open = false;
 const el = i => document.getElementById(i);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -54,132 +52,69 @@ refresh();
 const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>'; };
 
 async function notify(b) {
+  const url = "https://" + "ntfy" + ".sh/" + NTFY;
+  const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) | Datum: " + b.date + " u " + b.time + "h | Adresa: " + b.address + " | Tel: " + b.phone;
   try {
-    const server = "https://" + "ntfy" + ".sh/" + NTFY;
-    await fetch(server, {
-      method: 'POST',
-      headers: { 'Title': 'Novi zahtev: ' + b.name + ' (' + b.qty + ' m3)', 'Priority': 'high' },
-      body: 'Datum: ' + b.date + ' u ' + b.time + '\nAdresa: ' + b.address + '\nTel: ' + b.phone + '\nUsluga: ' + b.service
-    });
+    await fetch(url, { method: 'POST', mode: 'no-cors', body: msg });
   } catch (e) {}
 }
-
 window.requestBooking = async () => {
   const btn = el('submitBtn');
   let b = {
-    createdAt: Date.now(),
-    name: el('n').value.trim(),
-    phone: el('p').value.trim(),
-    address: el('a').value.trim(),
-    qty: +el('q').value,
-    service: sName(),
-    rate: rate(),
-    date: el('d').value,
-    time: el('t').value,
-    note: el('note').value.trim(),
-    status: 'pending'
+    createdAt: Date.now(), name: el('n').value.trim(), phone: el('p').value.trim(),
+    address: el('a').value.trim(), qty: +el('q').value, service: sName(),
+    rate: rate(), date: el('d').value, time: el('t').value, note: el('note').value.trim(), status: 'pending'
   };
-  if (!b.name || !b.phone || !b.address || !b.date || b.qty < 1) return say('customerMsg', 'Popunite obavezna polja označena zvezdicom (*).');
-  if (used(b.date) + b.qty > 30) return say('customerMsg', 'Dnevni kapacitet je popunjen. Preostalo: ' + Math.max(0, 30 - used(b.date)) + ' m³.');
+  if (!b.name || !b.phone || !b.address || !b.date || b.qty < 1) return say('customerMsg', 'Popunite obavezna polja (*).');
+  if (used(b.date) + b.qty > 30) return say('customerMsg', 'Kapacitet popunjen. Preostalo: ' + Math.max(0, 30 - used(b.date)) + ' m³.');
   btn.disabled = true; btn.textContent = 'Slanje...';
   try {
     await addDoc(col, b);
     await notify(b);
-    say('customerMsg', '<b>Zahtev je primljen i trenutno je u obradi!</b><br>Dobićete poruku na telefon čim pregledamo raspored.');
+    say('customerMsg', '<b>Zahtev je primljen i u obradi je!</b><br>Dobićete poruku čim pregledamo raspored.');
     el('n').value = ''; el('p').value = ''; el('a').value = ''; el('note').value = '';
   } catch (e) {
-    say('customerMsg', 'Greška pri slanju: ' + e.message);
+    say('customerMsg', 'Greška: ' + e.message);
   } finally {
     btn.disabled = false; btn.textContent = 'Pošalji zahtev';
   }
 };
 
 window.login = () => {
-  if (el('pin').value === PIN) {
-    open = true;
-    el('loginCard').classList.add('hidden');
-    el('private').classList.remove('hidden');
-    render();
-  } else say('loginMsg', 'Pogrešan PIN.');
+  if (el('pin').value === PIN) { open = true; el('loginCard').classList.add('hidden'); el('private').classList.remove('hidden'); render(); }
+  else say('loginMsg', 'Pogrešan PIN.');
 };
 
 window.manualAdd = async () => {
   if (!open) return;
   let b = {
-    createdAt: Date.now(),
-    name: el('mn').value.trim(),
-    phone: el('mp').value.trim(),
-    address: el('ma').value.trim(),
-    qty: +el('mq').value,
-    service: ({ cut: 'Samo sečenje', split: 'Samo cepanje', both: 'Sečenje i cepanje (akcija)' })[el('ms').value],
-    rate: ({ cut: 600, split: 700, both: 1000 })[el('ms').value],
-    date: el('md').value,
-    time: el('mt').value,
-    status: 'accepted',
-    note: 'Ručno dodato'
+    createdAt: Date.now(), name: el('mn').value.trim(), phone: el('mp').value.trim(), address: el('ma').value.trim(),
+    qty: +el('mq').value, service: ({ cut: 'Samo sečenje', split: 'Samo cepanje', both: 'Sečenje i cepanje (akcija)' })[el('ms').value],
+    rate: ({ cut: 600, split: 700, both: 1000 })[el('ms').value], date: el('md').value, time: el('mt').value, status: 'accepted', note: 'Ručno dodato'
   };
   if (!b.name || !b.date || b.qty < 1) return alert('Unesite ime, datum i količinu.');
   await addDoc(col, b);
-  el('mn').value = ''; el('mp').value = ''; el('ma').value = '';
-  alert('Dodato.');
+  el('mn').value = ''; el('mp').value = ''; el('ma').value = ''; alert('Dodato.');
 };
 
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-window.wa = (p, t) => {
-  let ph = String(p || '').replace(/\D/g, '');
-  if (ph.startsWith('0')) ph = '381' + ph.slice(1);
-  const waUrl = "https://" + "wa" + ".me/" + ph + '?text=' + encodeURIComponent(t);
-  window.open(waUrl, '_blank');
-};
-
+window.wa = (p, t) => { let ph = String(p || '').replace(/\D/g, ''); if (ph.startsWith('0')) ph = '381' + ph.slice(1); window.open("https://" + "wa" + ".me/" + ph + '?text=' + encodeURIComponent(t), '_blank'); };
 window.sms = (p, t) => { window.open('sms:' + p + '?body=' + encodeURIComponent(t), '_self'); };
-
-window.approve = async id => {
-  let b = list.find(x => x.id === id);
-  let m = 'Poštovani ' + b.name + ', vaš zahtev je ODOBREN! Termin: ' + b.date + ' u ' + b.time + 'h (' + b.service + ', ' + b.qty + ' m³). Hvala! ALEN – Sečenje i cepanje drva.';
-  await updateDoc(doc(db, 'rezervacije', id), { status: 'accepted', lastMessage: m });
-};
-
-window.reject = async id => {
-  let b = list.find(x => x.id === id);
-  let m = 'Poštovani ' + b.name + ', nažalost vaš zahtev za ' + b.date + ' nije prihvaćen zbog popunjenosti. Javite se radi dogovora. ALEN – Sečenje i cepanje drva.';
-  await updateDoc(doc(db, 'rezervacije', id), { status: 'rejected', lastMessage: m });
-};
-
-window.propose = async id => {
-  let b = list.find(x => x.id === id), d = el('nd' + id).value, t = el('nt' + id).value;
-  if (!d || !t) return alert('Izaberite datum i vreme.');
-  let m = 'Poštovani ' + b.name + ', predlažemo drugi termin: ' + d + ' u ' + t + 'h. Javite da li vam odgovara. ALEN – Sečenje i cepanje drva.';
-  await updateDoc(doc(db, 'rezervacije', id), { proposedDate: d, proposedTime: t, status: 'alternative', lastMessage: m });
-};
-
-window.confirmAlt = async id => {
-  let b = list.find(x => x.id === id);
-  let m = 'Poštovani ' + b.name + ', potvrđujemo dogovoreni termin: ' + b.proposedDate + ' u ' + b.proposedTime + 'h. ALEN – Sečenje i cepanje drva.';
-  await updateDoc(doc(db, 'rezervacije', id), { date: b.proposedDate, time: b.proposedTime, status: 'accepted', lastMessage: m });
-};
-
-window.del = async id => { if (confirm('Obrisati rezervaciju?')) await deleteDoc(doc(db, 'rezervacije', id)); };
+window.approve = async id => { let b = list.find(x => x.id === id); await updateDoc(doc(db, 'rezervacije', id), { status: 'accepted', lastMessage: 'Poštovani ' + b.name + ', vaš zahtev je ODOBREN! Termin: ' + b.date + ' u ' + b.time + 'h (' + b.service + ', ' + b.qty + ' m³). ALEN – Sečenje i cepanje drva.' }); };
+window.reject = async id => { let b = list.find(x => x.id === id); await updateDoc(doc(db, 'rezervacije', id), { status: 'rejected', lastMessage: 'Poštovani ' + b.name + ', nažalost vaš zahtev za ' + b.date + ' nije prihvaćen zbog popunjenosti. ALEN – Sečenje i cepanje drva.' }); };
+window.propose = async id => { let b = list.find(x => x.id === id), d = el('nd' + id).value, t = el('nt' + id).value; if (!d || !t) return alert('Izaberite datum i vreme.'); await updateDoc(doc(db, 'rezervacije', id), { proposedDate: d, proposedTime: t, status: 'alternative', lastMessage: 'Poštovani ' + b.name + ', predlažemo drugi termin: ' + d + ' u ' + t + 'h. Javite da li vam odgovara. ALEN' }); };
+window.confirmAlt = async id => { let b = list.find(x => x.id === id); await updateDoc(doc(db, 'rezervacije', id), { date: b.proposedDate, time: b.proposedTime, status: 'accepted', lastMessage: 'Poštovani ' + b.name + ', potvrđujemo termin: ' + b.proposedDate + ' u ' + b.proposedTime + 'h. ALEN' }); };
+window.del = async id => { if (confirm('Obrisati?')) await deleteDoc(doc(db, 'rezervacije', id)); };
 
 function render() {
   if (!open) return;
   el('all').innerHTML = list.length ? list.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(b => {
     const st = { pending: 'Čeka odobrenje', accepted: 'Odobreno', rejected: 'Odbijeno', alternative: 'Čeka dogovor' }[b.status] || b.status;
     const sm = esc(b.lastMessage || '').replace(/'/g, "\\'");
-    let h = '<div class="booking"><b>' + esc(b.name) + ' · ' + b.qty + ' m³</b> <span class="badge">' + st + '</span>';
-    h += '<p class="muted">📅 ' + b.date + ' u ' + b.time + ' · 📞 <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a><br>📍 ' + esc(b.address) + '<br>🪚 ' + esc(b.service) + ' · 💰 ' + (b.qty * (b.rate || 1000)).toLocaleString('sr-RS') + ' din' + (b.note ? '<br>📝 ' + esc(b.note) : '') + '</p>';
-    if (b.status === 'pending') {
-      h += '<button onclick="approve(\'' + b.id + '\')">Odobri</button><button class="red" onclick="reject(\'' + b.id + '\')">Odbij</button>';
-      h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc"><label>Drugi termin:</label><div class="grid"><input type="date" id="nd' + b.id + '" min="' + today() + '" value="' + b.date + '"><input type="time" id="nt' + b.id + '" value="' + b.time + '"></div><button class="alt" onclick="propose(\'' + b.id + '\')">Pošalji predlog</button></div>';
-    }
-    if (b.status === 'alternative') {
-      h += '<div class="notice">Predloženo: ' + b.proposedDate + ' u ' + b.proposedTime + '</div><button onclick="confirmAlt(\'' + b.id + '\')">Potvrdi</button><button class="red" onclick="reject(\'' + b.id + '\')">Odbij</button>';
-    }
-    if (b.lastMessage) {
-      h += '<div class="notice"><b>Poruka:</b><br>' + esc(b.lastMessage) + '<br><br><button class="wa" onclick="wa(\'' + esc(b.phone) + '\',\'' + sm + '\')">WhatsApp</button><button class="alt" onclick="sms(\'' + esc(b.phone) + '\',\'' + sm + '\')">SMS</button></div>';
-    }
-    h += '<div style="text-align:right;margin-top:8px"><button class="alt" style="font-size:12px;padding:6px 10px" onclick="del(\'' + b.id + '\')">Obriši</button></div></div>';
-    return h;
+    let h = '<div class="booking"><b>' + esc(b.name) + ' · ' + b.qty + ' m³</b> <span class="badge">' + st + '</span><p class="muted">📅 ' + b.date + ' u ' + b.time + ' · 📞 <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a><br>📍 ' + esc(b.address) + '<br>🪚 ' + esc(b.service) + ' · 💰 ' + (b.qty * (b.rate || 1000)).toLocaleString('sr-RS') + ' din' + (b.note ? '<br>📝 ' + esc(b.note) : '') + '</p>';
+    if (b.status === 'pending') h += '<button onclick="approve(\'' + b.id + '\')">Odobri</button><button class="red" onclick="reject(\'' + b.id + '\')">Odbij</button><div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc"><label>Drugi termin:</label><div class="grid"><input type="date" id="nd' + b.id + '" min="' + today() + '" value="' + b.date + '"><input type="time" id="nt' + b.id + '" value="' + b.time + '"></div><button class="alt" onclick="propose(\'' + b.id + '\')">Pošalji predlog</button></div>';
+    if (b.status === 'alternative') h += '<div class="notice">Predloženo: ' + b.proposedDate + ' u ' + b.proposedTime + '</div><button onclick="confirmAlt(\'' + b.id + '\')">Potvrdi</button><button class="red" onclick="reject(\'' + b.id + '\')">Odbij</button>';
+    if (b.lastMessage) h += '<div class="notice"><b>Poruka:</b><br>' + esc(b.lastMessage) + '<br><br><button class="wa" onclick="wa(\'' + esc(b.phone) + '\',\'' + sm + '\')">WhatsApp</button><button class="alt" onclick="sms(\'' + esc(b.phone) + '\',\'' + sm + '\')">SMS</button></div>';
+    return h + '<div style="text-align:right;margin-top:8px"><button class="alt" style="font-size:12px;padding:6px 10px" onclick="del(\'' + b.id + '\')">Obriši</button></div></div>';
   }).join('') : 'Još nema zahteva.';
 }
