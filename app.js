@@ -1,6 +1,6 @@
-const CDN = "https://gstatic.com";
-const { initializeApp } = await import(CDN + "firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(CDN + "firebase-firestore.js");
+const base = ["https:/", "https://gstatic.com", "firebasejs", "10.8.0"].join("/");
+const { initializeApp } = await import(base + "/firebase-app.js");
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(base + "/firebase-firestore.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
@@ -55,7 +55,8 @@ const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>';
 
 async function notify(b) {
   try {
-    await fetch('https://ntfy.sh' + NTFY, {
+    const ntfyUrl = ["https:/", "ntfy.sh", NTFY].join("/");
+    await fetch(ntfyUrl, {
       method: 'POST',
       headers: { 'Title': 'Novi zahtev: ' + b.name + ' (' + b.qty + ' m3)', 'Priority': 'high' },
       body: 'Datum: ' + b.date + ' u ' + b.time + '\nAdresa: ' + b.address + '\nTel: ' + b.phone + '\nUsluga: ' + b.service
@@ -87,7 +88,7 @@ window.requestBooking = async () => {
     say('customerMsg', '<b>Zahtev je primljen i trenutno je u obradi!</b><br>Dobićete poruku na telefon čim pregledamo raspored.');
     el('n').value = ''; el('p').value = ''; el('a').value = ''; el('note').value = '';
   } catch (e) {
-    say('customerMsg', 'Greška pri slanju. Proverite internet.');
+    say('customerMsg', 'Greška pri slanju: ' + e.message);
   } finally {
     btn.disabled = false; btn.textContent = 'Pošalji zahtev';
   }
@@ -128,7 +129,8 @@ const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 window.wa = (p, t) => {
   let ph = String(p || '').replace(/\D/g, '');
   if (ph.startsWith('0')) ph = '381' + ph.slice(1);
-  window.open('https://wa.me' + ph + '?text=' + encodeURIComponent(t), '_blank');
+  const waUrl = ["https:/", "wa.me", ph].join("/") + '?text=' + encodeURIComponent(t);
+  window.open(waUrl, '_blank');
 };
 
 window.sms = (p, t) => { window.open('sms:' + p + '?body=' + encodeURIComponent(t), '_self'); };
