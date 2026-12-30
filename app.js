@@ -1,12 +1,12 @@
-const base = "https://" + "www." + "gstatic.com" + "/firebasejs/10.8.0/";
+const base = "https://gstatic.com";
 const { initializeApp } = await import(base + "firebase-app.js");
 const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } = await import(base + "firebase-firestore.js");
 
 const app = initializeApp({
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
-  authDomain: "alendrva." + "firebaseapp.com",
+  authDomain: "https://firebaseapp.com",
   projectId: "alendrva",
-  storageBucket: "alendrva." + "firebasestorage.app",
+  storageBucket: "alendrva.firebasestorage.app",
   messagingSenderId: "700237763860",
   appId: "1:700237763860:web:15e8f2559bbbc242c05e01"
 });
@@ -51,20 +51,17 @@ refresh();
 
 const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>'; };
 
-function notify(b) {
+async function notify(b) {
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
-  const host = "https://" + "ntfy" + "." + "sh/" + NTFY;
-  const data = new URLSearchParams();
-  data.append("message", msg);
-  fetch(host, { method: "POST", mode: "no-cors", body: data });
+  try {
+    await fetch("https://ntfy.sh" + NTFY, {
+      method: "POST",
+      body: msg
+    });
+  } catch (err) {
+    console.error("Ntfy greška:", err);
+  }
 }
-
-  const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
-  const u = ["https:/", "ntfy.sh", "alendrva1107"].join("/");
-  fetch(u, { method: "POST", headers: { "Content-Type": "text/plain" }, body: msg });
-}
-
-
 
 window.requestBooking = async () => {
   const btn = el('submitBtn');
@@ -77,8 +74,8 @@ window.requestBooking = async () => {
   if (used(b.date) + b.qty > 30) return say('customerMsg', 'Kapacitet popunjen. Preostalo: ' + Math.max(0, 30 - used(b.date)) + ' m³.');
   btn.disabled = true; btn.textContent = 'Slanje...';
   try {
+    await notify(b);
     await addDoc(col, b);
-    notify(b);
     say('customerMsg', '<b>Zahtev je primljen i u obradi je!</b><br>Dobićete poruku čim pregledamo raspored.');
     el('n').value = ''; el('p').value = ''; el('a').value = ''; el('note').value = '';
   } catch (e) {
@@ -106,7 +103,7 @@ window.manualAdd = async () => {
 };
 
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-window.wa = (p, t) => { let ph = String(p || '').replace(/\D/g, ''); if (ph.startsWith('0')) ph = '381' + ph.slice(1); window.open("https://" + "wa" + ".me/" + ph + '?text=' + encodeURIComponent(t), '_blank'); };
+window.wa = (p, t) => { let ph = String(p || '').replace(/\D/g, ''); if (ph.startsWith('0')) ph = '381' + ph.slice(1); window.open("https://wa.me" + ph + '?text=' + encodeURIComponent(t), '_blank'); };
 window.sms = (p, t) => { window.open('sms:' + p + '?body=' + encodeURIComponent(t), '_self'); };
 window.approve = async id => { let b = list.find(x => x.id === id); await updateDoc(doc(db, 'rezervacije', id), { status: 'accepted', lastMessage: 'Poštovani ' + b.name + ', vaš zahtev je ODOBREN! Termin: ' + b.date + ' u ' + b.time + 'h (' + b.service + ', ' + b.qty + ' m³). ALEN – Sečenje i cepanje drva.' }); };
 window.reject = async id => { let b = list.find(x => x.id === id); await updateDoc(doc(db, 'rezervacije', id), { status: 'rejected', lastMessage: 'Poštovani ' + b.name + ', nažalost vaš zahtev za ' + b.date + ' nije prihvaćen zbog popunjenosti. ALEN – Sečenje i cepanje drva.' }); };
