@@ -4,9 +4,9 @@ const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc 
 
 const firebaseConfig = {
   apiKey: "AIzaSyDs9YMqTwf3F560hyXNRu8R6laLMMiGo_E",
-    authDomain: "alendrva." + "firebaseapp.com",
+  authDomain: "alendrva." + "firebaseapp.com",
   projectId: "alendrva",
-  storageBucket: "alendrva.firebasestorage.app",
+  storageBucket: "alendrva." + "firebasestorage.app",
   messagingSenderId: "700237763860",
   appId: "1:700237763860:web:15e8f2559bbbc242c05e01"
 };
@@ -57,20 +57,6 @@ async function notify(b) {
   try {
     const server = "https://" + "ntfy" + ".sh/" + NTFY;
     await fetch(server, {
-      method: 'POST',
-      headers: {
-        'Title': 'Novi zahtev: ' + b.name + ' (' + b.qty + ' m3)',
-        'Priority': 'high'
-      },
-      body: 'Datum: ' + b.date + ' u ' + b.time + '\nAdresa: ' + b.address + '\nTel: ' + b.phone + '\nUsluga: ' + b.service
-    });
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-    const ntfyUrl = ["https:/", "ntfy.sh", NTFY].join("/");
-    await fetch(ntfyUrl, {
       method: 'POST',
       headers: { 'Title': 'Novi zahtev: ' + b.name + ' (' + b.qty + ' m3)', 'Priority': 'high' },
       body: 'Datum: ' + b.date + ' u ' + b.time + '\nAdresa: ' + b.address + '\nTel: ' + b.phone + '\nUsluga: ' + b.service
@@ -143,7 +129,7 @@ const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 window.wa = (p, t) => {
   let ph = String(p || '').replace(/\D/g, '');
   if (ph.startsWith('0')) ph = '381' + ph.slice(1);
-  const waUrl = ["https:/", "wa.me", ph].join("/") + '?text=' + encodeURIComponent(t);
+  const waUrl = "https://" + "wa" + ".me/" + ph + '?text=' + encodeURIComponent(t);
   window.open(waUrl, '_blank');
 };
 
