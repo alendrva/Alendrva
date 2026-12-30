@@ -51,19 +51,13 @@ refresh();
 
 const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>'; };
 
-async function notify(b) {
+function notify(b) {
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) | Datum: " + b.date + " u " + b.time + "h | Adresa: " + b.address + " | Tel: " + b.phone;
   const url = "https://" + "ntfy" + ".sh/" + NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=AlenDrva&priority=high";
   const img = new Image();
   img.src = url;
 }
- {
-  const url = "https://" + "ntfy" + ".sh/" + NTFY;
-  const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) | Datum: " + b.date + " u " + b.time + "h | Adresa: " + b.address + " | Tel: " + b.phone;
-  try {
-    await fetch(url, { method: 'POST', mode: 'no-cors', body: msg });
-  } catch (e) {}
-}
+
 window.requestBooking = async () => {
   const btn = el('submitBtn');
   let b = {
@@ -76,7 +70,7 @@ window.requestBooking = async () => {
   btn.disabled = true; btn.textContent = 'Slanje...';
   try {
     await addDoc(col, b);
-    await notify(b);
+    notify(b);
     say('customerMsg', '<b>Zahtev je primljen i u obradi je!</b><br>Dobićete poruku čim pregledamo raspored.');
     el('n').value = ''; el('p').value = ''; el('a').value = ''; el('note').value = '';
   } catch (e) {
