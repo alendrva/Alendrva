@@ -53,13 +53,8 @@ const say = (i, s) => { el(i).innerHTML = '<div class="notice">' + s + '</div>';
 
 function notify(b) {
   const msg = "NOVI ZAHTEV: " + b.name + " (" + b.qty + " m3) - " + b.date + " u " + b.time + "h, " + b.address + ", tel: " + b.phone;
-  const url = "https://" + "ntfy" + ".sh/" + NTFY + "/publish?message=" + encodeURIComponent(msg);
-  let f = document.createElement("iframe");
-  f.style.display = "none";
-  f.referrerPolicy = "no-referrer";
-  f.src = url;
-  document.body.appendChild(f);
-  setTimeout(() => f.remove(), 5000);
+  const url = "https://" + "ntfy" + ".sh/" + NTFY;
+  fetch(url, { method: "POST", body: msg });
 }
 
 window.requestBooking = async () => {
